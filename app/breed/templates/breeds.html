@@ -1,23 +1,54 @@
-<!-- breeds.html: Displays all breed records in a table -->
+<!-- breeds.html: List, search, and manage breed records -->
 {% extends "base.html" %}
 {% block content %}
-<h1>Breeds</h1>
+<div class="page-header">
+    <h1>Breeds</h1>
+    <a href="{{ url_for('breeds.create_breed') }}" class="btn btn-primary">+ Add Breed</a>
+</div>
+
+<form method="get" action="{{ url_for('breeds.list_breeds') }}" class="filter-form">
+    <label>
+        Search Keywords:
+        <input type="text" name="search" placeholder="e.g. german dog" value="{{ search_query }}">
+    </label>
+
+    <label>
+        Match Mode:
+        <select name="mode">
+            <option value="all" {% if match_mode == "all" %}selected{% endif %}>Match All Terms (AND)</option>
+            <option value="any" {% if match_mode == "any" %}selected{% endif %}>Match Any Term (OR)</option>
+        </select>
+    </label>
+
+    <button type="submit">Search</button>
+    <a href="{{ url_for('breeds.list_breeds') }}" class="reset-link">Reset</a>
+</form>
+
+{% if breeds %}
 <table>
     <thead>
         <tr>
             <th>ID</th>
             <th>Breed Name</th>
             <th>Species</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for breed in breeds %}
         <tr>
             <td>{{ breed.breed_id }}</td>
-            <td>{{ breed.breed_name }}</td>
+            <td><a href="{{ url_for('breeds.breed_detail', breed_id=breed.breed_id) }}">{{ breed.breed_name }}</a></td>
             <td>{{ breed.species }}</td>
+            <td class="actions-cell">
+                <a href="{{ url_for('breeds.edit_breed', breed_id=breed.breed_id) }}">Edit</a> |
+                <a href="{{ url_for('breeds.delete_breed', breed_id=breed.breed_id) }}" class="danger-link">Delete</a>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<p>No breeds matched your search keywords.</p>
+{% endif %}
 {% endblock %}

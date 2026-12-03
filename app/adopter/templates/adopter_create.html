@@ -1,0 +1,33 @@
+<!-- adopter_create.html: Form to add a new adopter -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Add New Adopter</h1>
+<p><a href="{{ url_for('adopters.list_adopters') }}">&larr; Back to Adopters</a></p>
+
+<form method="post" action="{{ url_for('adopters.create_adopter') }}" class="crud-form">
+    <label>
+        First Name:
+        <input type="text" name="first_name" required>
+    </label>
+
+    <label>
+        Last Name:
+        <input type="text" name="last_name" required>
+    </label>
+
+    <label>
+        Email:
+        <input type="email" name="email" placeholder="name@example.com" required>
+    </label>
+
+    <label>
+        Phone:
+        <input type="text" name="phone" placeholder="317-555-0199" required>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Adopter</button>
+        <a href="{{ url_for('adopters.list_adopters') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

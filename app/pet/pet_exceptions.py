@@ -3,18 +3,24 @@
 # File: pet_exceptions.py
 # Description: This module defines custom exceptions for handling errors related to pet operations in the application.
 
-#Base exception for pet-related errors.
-class PetError(Exception):
+from app.errors import AppError, ValidationError, NotFoundError, DatabaseError
+
+
+class PetError(AppError):
+    """Base exception for pet-related errors."""
     pass
 
-#Raised when filter, sort, or limit query parameters are invalid.
-class PetValidationError(PetError):
+
+class PetValidationError(PetError, ValidationError):
+    """Raised when pet filter, sort, or limit parameters are invalid."""
     pass
 
-#Raised when a requested pet ID does not exist.
-class PetNotFoundError(PetError):
+
+class PetNotFoundError(PetError, NotFoundError):
+    """Raised when a requested pet ID does not exist."""
     pass
 
-# Raised when a database query fails for pets.
-class PetDatabaseError(PetError):
+
+class PetDatabaseError(PetError, DatabaseError):
+    """Raised when a database query fails for pets."""
     pass

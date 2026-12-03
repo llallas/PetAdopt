@@ -4,41 +4,81 @@
 # Centralized exception handling for domain errors, database errors, and HTTP errors.
 
 from flask import render_template
-from sqlalchemy.exc import SQLAlchemyError
-from app.shelter.shelter_exceptions import ShelterError
-from app.breed.breed_exceptions import BreedError
-from app.adopter.adopter_exceptions import AdopterError
-from app.pet.pet_exceptions import PetError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from extensions import db
+
+
+class AppError(Exception):
+    """Base application exception handled centrally by Flask."""
+    status_code = 500
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.message = message
+        if status_code is not None:
+            self.status_code = status_code
+
+
+class ValidationError(AppError):
+    """Raised when form input or query parameters fail validation."""
+    status_code = 400
+
+
+class NotFoundError(AppError):
+    """Raised when a requested record does not exist in the database."""
+    status_code = 404
+
+
+class ConflictError(AppError):
+    """Raised when deleting or updating a record conflicts with related records."""
+    status_code = 409
+
+
+class DatabaseError(AppError):
+    """Raised when a database read or write operation fails."""
+    status_code = 500
+
 
 def register_error_handlers(app):
-    # Handle custom exceptions raised by any domain
-    @app.errorhandler(ShelterError)
-    @app.errorhandler(BreedError)
-    @app.errorhandler(AdopterError)
-    @app.errorhandler(PetError)
-    def handle_domain_error(error):
-        return render_template("error.html", message=str(error)), 500
+    @app.errorhandler(AppError)
+    def handle_app_error(error):
+        db.session.rollback()
+        return render_template("error.html", message=error.message), error.status_code
 
-    # Catch any unhandled SQLAlchemy database errors
-    @app.errorhandler(SQLAlchemyError)
-    def handle_database_error(error):
+    @app.errorhandler(IntegrityError)
+    def handle_integrity_error(error):
+        db.session.rollback()
         return render_template(
             "error.html",
-            message="A database error occurred while retrieving data."
+            message="This action could not be completed because the record is linked to other data.",
+        ), 409
+
+    @app.errorhandler(SQLAlchemyError)
+    def handle_sqlalchemy_error(error):
+        db.session.rollback()
+        return render_template(
+            "error.html",
+            message="A database error occurred while processing your request.",
         ), 500
 
-    # Handle 404 Page Not Found errors
     @app.errorhandler(404)
     def handle_not_found(error):
         return render_template(
             "error.html",
-            message="The requested page could not be found."
+            message="The requested page could not be found.",
         ), 404
 
-    # Handle unexpected 500 server errors
-    @app.errorhandler(500)
-    def handle_internal_error(error):
+    @app.errorhandler(405)
+    def handle_method_not_allowed(error):
         return render_template(
             "error.html",
-            message="An unexpected server error occurred."
+            message="That request method is not allowed for this page.",
+        ), 405
+
+    @app.errorhandler(500)
+    def handle_internal_server_error(error):
+        db.session.rollback()
+        return render_template(
+            "error.html",
+            message="An unexpected server error occurred.",
         ), 500

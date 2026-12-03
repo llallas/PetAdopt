@@ -1,15 +1,40 @@
-<!-- shelters.html: Displays all shelter records in a table -->
 {% extends "base.html" %}
 {% block content %}
-<h1>Shelters</h1>
+<div class="page-header">
+    <h1>Shelters</h1>
+    <a href="{{ url_for('shelters.create_shelter') }}" class="btn btn-primary">+ Add Shelter</a>
+</div>
 
-<!-- Search shelter names using one or more words. -->
-<form method="get" action="{{ url_for('shelters.list_shelters') }}">
-    <label for="search">Search shelter names:</label>
-    <input type="text" id="search" name="search"
-           value="{{ search }}" placeholder="Enter keywords">
-    <button type="submit">Search</button>
-    <a href="{{ url_for('shelters.list_shelters') }}">Show all</a>
+<form method="get" action="{{ url_for('shelters.list_shelters') }}" class="filter-form">
+    <label>
+        City:
+        <input type="text" name="city" placeholder="e.g. Indianapolis" value="{{ city_filter }}">
+    </label>
+
+    <label>
+        Sort By:
+        <select name="sort">
+            <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Name</option>
+            <option value="city" {% if selected_sort == "city" %}selected{% endif %}>City</option>
+            <option value="zip_code" {% if selected_sort == "zip_code" %}selected{% endif %}>Zip Code</option>
+        </select>
+    </label>
+
+    <label>
+        Order:
+        <select name="order">
+            <option value="asc" {% if selected_order == "asc" %}selected{% endif %}>Ascending</option>
+            <option value="desc" {% if selected_order == "desc" %}selected{% endif %}>Descending</option>
+        </select>
+    </label>
+
+    <label>
+        Limit:
+        <input type="number" name="limit" min="1" placeholder="All" value="{{ limit_value }}">
+    </label>
+
+    <button type="submit">Apply</button>
+    <a href="{{ url_for('shelters.list_shelters') }}" class="reset-link">Reset</a>
 </form>
 
 {% if shelters %}
@@ -23,30 +48,28 @@
             <th>State</th>
             <th>Zip</th>
             <th>Phone</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for shelter in shelters %}
         <tr>
             <td>{{ shelter.shelter_id }}</td>
-
-            <!-- Open the shelter details and related pets. -->
-            <td>
-                <a href="{{ url_for('shelters.shelter_detail', shelter_id=shelter.shelter_id) }}">
-                    {{ shelter.name }}
-                </a>
-            </td>
-
+            <td><a href="{{ url_for('shelters.shelter_detail', shelter_id=shelter.shelter_id) }}">{{ shelter.name }}</a></td>
             <td>{{ shelter.street_address }}</td>
             <td>{{ shelter.city }}</td>
             <td>{{ shelter.state }}</td>
             <td>{{ shelter.zip_code }}</td>
             <td>{{ shelter.phone }}</td>
+            <td class="actions-cell">
+                <a href="{{ url_for('shelters.edit_shelter', shelter_id=shelter.shelter_id) }}">Edit</a> |
+                <a href="{{ url_for('shelters.delete_shelter', shelter_id=shelter.shelter_id) }}" class="danger-link">Delete</a>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 {% else %}
-<p>No shelters matched your search.</p>
+<p>No shelters matched your filter criteria.</p>
 {% endif %}
 {% endblock %}

@@ -3,14 +3,14 @@
 # File: adopter_manager.py
 # Description: Manage adopter-related operations and interactions with the database
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
+from extensions import db
 from app.adopter.adopter_model import Adopter
 from app.adopter.adopter_exceptions import AdopterDatabaseError
 
 
 class AdopterManager:
-    # Map allowed sort query values to Adopter name columns
     SORT_FIELDS = {
         "last_name": Adopter.last_name,
         "first_name": Adopter.first_name,
@@ -18,11 +18,10 @@ class AdopterManager:
 
     @staticmethod
     def get_adopters(terms=None, match_mode="all", sort_by="last_name", order="asc"):
-        # Query adopters with optional keyword search and sorting by first or last name
+        # Build a SQLAlchemy 2.0 select() query with optional keyword search and name sorting
         try:
-            query = Adopter.query
+            stmt = select(Adopter)
 
-            # Apply multi-term pattern matching if search terms were entered
             if terms:
                 term_conditions = []
                 for term in terms:
@@ -36,25 +35,66 @@ class AdopterManager:
                     )
 
                 if match_mode == "any":
-                    query = query.filter(or_(*term_conditions))
+                    stmt = stmt.where(or_(*term_conditions))
                 else:
-                    query = query.filter(and_(*term_conditions))
+                    stmt = stmt.where(and_(*term_conditions))
 
-            # Sort adopters by first_name or last_name (ascending or descending)
             sort_column = AdopterManager.SORT_FIELDS.get(sort_by, Adopter.last_name)
             if order == "desc":
-                query = query.order_by(sort_column.desc())
+                stmt = stmt.order_by(sort_column.desc())
             else:
-                query = query.order_by(sort_column.asc())
+                stmt = stmt.order_by(sort_column.asc())
 
-            return query.all()
+            return db.session.execute(stmt).scalars().all()
         except SQLAlchemyError as e:
             raise AdopterDatabaseError("Failed to retrieve adopters from the database.") from e
 
     @staticmethod
     def get_adopter_by_id(adopter_id):
-        # Retrieve a single adopter record by primary key
+        # Retrieve a single adopter using select() and scalar_one_or_none()
         try:
-            return Adopter.query.get(adopter_id)
+            stmt = select(Adopter).where(Adopter.adopter_id == adopter_id)
+            return db.session.execute(stmt).scalar_one_or_none()
         except SQLAlchemyError as e:
             raise AdopterDatabaseError("Failed to retrieve adopter details from the database.") from e
+
+    @staticmethod
+    def create_adopter(first_name, last_name, email, phone):
+        # Insert a new Adopter record via db.session.add() and commit()
+        try:
+            new_adopter = Adopter(
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+                phone=phone,
+            )
+            db.session.add(new_adopter)
+            db.session.commit()
+            return new_adopter
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise AdopterDatabaseError("Failed to create the new adopter record.") from e
+
+    @staticmethod
+    def update_adopter(adopter, first_name, last_name, email, phone):
+        # Update attributes on an existing Adopter ORM object and commit
+        try:
+            adopter.first_name = first_name
+            adopter.last_name = last_name
+            adopter.email = email
+            adopter.phone = phone
+            db.session.commit()
+            return adopter
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise AdopterDatabaseError("Failed to update the adopter record.") from e
+
+    @staticmethod
+    def delete_adopter(adopter):
+        # Remove an existing Adopter ORM object and commit
+        try:
+            db.session.delete(adopter)
+            db.session.commit()
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise AdopterDatabaseError("Failed to delete the adopter record.") from e

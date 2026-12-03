@@ -1,0 +1,23 @@
+<!-- breed_create.html: Form to add a new breed -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Add New Breed</h1>
+<p><a href="{{ url_for('breeds.list_breeds') }}">&larr; Back to Breeds</a></p>
+
+<form method="post" action="{{ url_for('breeds.create_breed') }}" class="crud-form">
+    <label>
+        Breed Name:
+        <input type="text" name="breed_name" placeholder="e.g. Golden Retriever" required>
+    </label>
+
+    <label>
+        Species:
+        <input type="text" name="species" placeholder="e.g. Dog or Cat" required>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Breed</button>
+        <a href="{{ url_for('breeds.list_breeds') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

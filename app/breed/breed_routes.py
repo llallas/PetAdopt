@@ -3,22 +3,73 @@
 # File: breed_routes.py
 # Description: Define the routes for breed-related pages in the Flask application
 
-from flask import abort, render_template
-from app.breed import breeds_bp
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.breed.breed_controller import BreedController
-from app.breed.breed_manager import BreedManager
+
+breeds_bp = Blueprint(
+    "breeds",
+    __name__,
+    url_prefix="/breeds",
+    template_folder="templates",
+)
 
 
 @breeds_bp.route("/", strict_slashes=False)
 def list_breeds():
-    # Retrieve breed records through the controller.
-    breeds = BreedController.fetch_all_breeds()
-    return render_template("breeds.html", breeds=breeds)
+    # Display searched/sorted breed records
+    search_query = request.args.get("search", "")
+    match_mode = request.args.get("mode", "all")
+
+    breeds = BreedController.fetch_breeds(
+        search_query=search_query,
+        match_mode=match_mode,
+    )
+
+    return render_template(
+        "breeds.html",
+        breeds=breeds,
+        search_query=search_query,
+        match_mode=match_mode,
+    )
 
 
 @breeds_bp.route("/<int:breed_id>")
 def breed_detail(breed_id):
-    breed = BreedManager.get_breed_by_id(breed_id)
-    if breed is None:
-        abort(404)
+    # Display a single breed and its associated pets
+    breed = BreedController.fetch_breed_details(breed_id)
     return render_template("breed_detail.html", breed=breed)
+
+
+@breeds_bp.route("/create", methods=["GET", "POST"])
+def create_breed():
+    # Render create form on GET; validate and insert new breed on POST
+    if request.method == "POST":
+        new_breed = BreedController.create_breed(request.form)
+        flash(f"Breed '{new_breed.breed_name}' was created successfully.")
+        return redirect(url_for("breeds.list_breeds"))
+
+    return render_template("breed_create.html")
+
+
+@breeds_bp.route("/<int:breed_id>/edit", methods=["GET", "POST"])
+def edit_breed(breed_id):
+    # Render pre-filled edit form on GET; validate and update breed on POST
+    if request.method == "POST":
+        updated_breed = BreedController.update_breed(breed_id, request.form)
+        flash(f"Breed '{updated_breed.breed_name}' was updated successfully.")
+        return redirect(url_for("breeds.list_breeds"))
+
+    breed = BreedController.fetch_breed_details(breed_id)
+    return render_template("breed_edit.html", breed=breed)
+
+
+@breeds_bp.route("/<int:breed_id>/delete", methods=["GET", "POST"])
+def delete_breed(breed_id):
+    # Render delete confirmation page on GET; delete record on POST
+    if request.method == "POST":
+        deleted_name = BreedController.delete_breed(breed_id)
+        flash(f"Breed '{deleted_name}' was deleted.")
+        return redirect(url_for("breeds.list_breeds"))
+
+    breed = BreedController.fetch_breed_details(breed_id)
+    return render_template("breed_delete.html", breed=breed)

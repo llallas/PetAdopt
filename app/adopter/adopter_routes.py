@@ -3,15 +3,20 @@
 # File: adopter_routes.py
 # Description: Define routes for adopter-related pages and handle exceptions
 
-from flask import abort, render_template, request
-from app.adopter import adopters_bp
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.adopter.adopter_controller import AdopterController
-from app.adopter.adopter_exceptions import AdopterNotFoundError
+
+adopters_bp = Blueprint(
+    "adopters",
+    __name__,
+    url_prefix="/adopters",
+    template_folder="templates",
+)
 
 
 @adopters_bp.route("/", strict_slashes=False)
 def list_adopters():
-    # Read search and name-sorting query parameters from the request URL
+    # Display sorted and searched adopter records
     search_query = request.args.get("search", "")
     match_mode = request.args.get("mode", "all")
     sort_by = request.args.get("sort", "last_name")
@@ -36,9 +41,41 @@ def list_adopters():
 
 @adopters_bp.route("/<int:adopter_id>")
 def adopter_detail(adopter_id):
-    # Display adopter details and all submitted adoption applications
-    try:
-        adopter = AdopterController.fetch_adopter_details(adopter_id)
-    except AdopterNotFoundError:
-        abort(404)
+    # Display an adopter profile and their submitted applications
+    adopter = AdopterController.fetch_adopter_details(adopter_id)
     return render_template("adopter_detail.html", adopter=adopter)
+
+
+@adopters_bp.route("/create", methods=["GET", "POST"])
+def create_adopter():
+    # Render create form on GET; validate and insert new adopter on POST
+    if request.method == "POST":
+        new_adopter = AdopterController.create_adopter(request.form)
+        flash(f"Adopter '{new_adopter.first_name} {new_adopter.last_name}' was created successfully.")
+        return redirect(url_for("adopters.list_adopters"))
+
+    return render_template("adopter_create.html")
+
+
+@adopters_bp.route("/<int:adopter_id>/edit", methods=["GET", "POST"])
+def edit_adopter(adopter_id):
+    # Render pre-filled edit form on GET; validate and update adopter on POST
+    if request.method == "POST":
+        updated_adopter = AdopterController.update_adopter(adopter_id, request.form)
+        flash(f"Adopter '{updated_adopter.first_name} {updated_adopter.last_name}' was updated successfully.")
+        return redirect(url_for("adopters.list_adopters"))
+
+    adopter = AdopterController.fetch_adopter_details(adopter_id)
+    return render_template("adopter_edit.html", adopter=adopter)
+
+
+@adopters_bp.route("/<int:adopter_id>/delete", methods=["GET", "POST"])
+def delete_adopter(adopter_id):
+    # Render delete confirmation page on GET; delete record on POST
+    if request.method == "POST":
+        deleted_name = AdopterController.delete_adopter(adopter_id)
+        flash(f"Adopter '{deleted_name}' was deleted.")
+        return redirect(url_for("adopters.list_adopters"))
+
+    adopter = AdopterController.fetch_adopter_details(adopter_id)
+    return render_template("adopter_delete.html", adopter=adopter)

@@ -3,18 +3,35 @@
 # File: adopter_exceptions.py
 # Description: Define custom exceptions for adopter-related errors
 
-#Base exception for adopter-related errors.
-class AdopterError(Exception):
+from app.errors import (
+    AppError,
+    ValidationError,
+    NotFoundError,
+    ConflictError,
+    DatabaseError,
+)
+
+
+class AdopterError(AppError):
+    """Base exception for adopter-related errors."""
     pass
 
-#Raised when adopter sort or search query parameters are invalid
-class AdopterValidationError(AdopterError):
+
+class AdopterValidationError(AdopterError, ValidationError):
+    """Raised when adopter form inputs or query parameters are invalid."""
     pass
 
-# Raised when a requested adopter ID does not exist
-class AdopterNotFoundError(AdopterError):
+
+class AdopterNotFoundError(AdopterError, NotFoundError):
+    """Raised when a requested adopter ID does not exist."""
     pass
 
-#Raised when a database operation fails for adopters.
-class AdopterDatabaseError(AdopterError):
+
+class AdopterConflictError(AdopterError, ConflictError):
+    """Raised when deleting an adopter who has submitted adoption applications."""
+    pass
+
+
+class AdopterDatabaseError(AdopterError, DatabaseError):
+    """Raised when a database operation fails for adopters."""
     pass

@@ -1,0 +1,16 @@
+<!-- adopter_delete.html: Confirmation page before deleting an adopter -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Delete Adopter</h1>
+<div class="detail-card">
+    <p>Are you sure you want to delete the following adopter?</p>
+    <p><strong>Name:</strong> {{ adopter.first_name }} {{ adopter.last_name }}</p>
+    <p><strong>Email:</strong> {{ adopter.email }}</p>
+    <p><strong>Phone:</strong> {{ adopter.phone }}</p>
+
+    <form method="post" action="{{ url_for('adopters.delete_adopter', adopter_id=adopter.adopter_id) }}" class="form-actions">
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{{ url_for('adopters.list_adopters') }}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

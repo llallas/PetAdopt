@@ -1,0 +1,43 @@
+<!-- shelter_create.html: Form to add a new shelter -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Add New Shelter</h1>
+<p><a href="{{ url_for('shelters.list_shelters') }}">&larr; Back to Shelters</a></p>
+
+<form method="post" action="{{ url_for('shelters.create_shelter') }}" class="crud-form">
+    <label>
+        Shelter Name:
+        <input type="text" name="name" required>
+    </label>
+
+    <label>
+        Street Address:
+        <input type="text" name="street_address" required>
+    </label>
+
+    <label>
+        City:
+        <input type="text" name="city" required>
+    </label>
+
+    <label>
+        State (2-letter code):
+        <input type="text" name="state" maxlength="2" placeholder="IN" required>
+    </label>
+
+    <label>
+        Zip Code:
+        <input type="text" name="zip_code" maxlength="5" placeholder="46202" required>
+    </label>
+
+    <label>
+        Phone:
+        <input type="text" name="phone" placeholder="317-555-0100" required>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Shelter</button>
+        <a href="{{ url_for('shelters.list_shelters') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

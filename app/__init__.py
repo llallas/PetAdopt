@@ -6,15 +6,18 @@
 from flask import Flask, render_template
 from database import init_db
 from app.errors import register_error_handlers
-from app.shelter import shelters_bp
-from app.breed import breeds_bp
-from app.adopter import adopters_bp
-from app.pet.pet_routes import pets_bp
 
-# Register the remaining database models with SQLAlchemy.
-from app.pet.pet_model import Pet
-from app.application.application_model import Application
-from app.vaccination.vaccination_model import Vaccination
+# Import all SQLAlchemy 2.0 models so relationships are mapped before queries run
+from app.shelter.shelter_model import Shelter
+from app.breed.breed_model import Breed
+from app.adopter.adopter_model import Adopter
+from app.pet.pet_model import Pet, Vaccination, Application
+
+# Import domain Blueprints
+from app.shelter.shelter_routes import shelters_bp
+from app.breed.breed_routes import breeds_bp
+from app.adopter.adopter_routes import adopters_bp
+from app.pet.pet_routes import pets_bp
 
 
 def create_app():
@@ -23,20 +26,22 @@ def create_app():
         template_folder="../templates",
         static_folder="../static",
     )
+    # Secret key required for flash confirmation banners after create/update/delete
+    app.config["SECRET_KEY"] = "pet-adoption-phase4-secret-key"
 
-    # Connect and initialize the SQLite database.
+    # Initialize SQLite database connection
     init_db(app)
 
-    # Register domain blueprints.
+    # Register domain Blueprints
     app.register_blueprint(shelters_bp)
     app.register_blueprint(breeds_bp)
     app.register_blueprint(adopters_bp)
     app.register_blueprint(pets_bp)
 
-    # Register centralized exception handlers.
+    # Register centralized error handlers
     register_error_handlers(app)
 
-    # Display the home page.
+    # Home page route
     @app.route("/")
     def home():
         return render_template("index.html")

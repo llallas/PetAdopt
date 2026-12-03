@@ -1,0 +1,43 @@
+<!-- shelter_edit.html: Form to update an existing shelter -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Edit Shelter</h1>
+<p><a href="{{ url_for('shelters.list_shelters') }}">&larr; Back to Shelters</a></p>
+
+<form method="post" action="{{ url_for('shelters.edit_shelter', shelter_id=shelter.shelter_id) }}" class="crud-form">
+    <label>
+        Shelter Name:
+        <input type="text" name="name" value="{{ shelter.name }}" required>
+    </label>
+
+    <label>
+        Street Address:
+        <input type="text" name="street_address" value="{{ shelter.street_address }}" required>
+    </label>
+
+    <label>
+        City:
+        <input type="text" name="city" value="{{ shelter.city }}" required>
+    </label>
+
+    <label>
+        State (2-letter code):
+        <input type="text" name="state" maxlength="2" value="{{ shelter.state }}" required>
+    </label>
+
+    <label>
+        Zip Code:
+        <input type="text" name="zip_code" maxlength="5" value="{{ shelter.zip_code }}" required>
+    </label>
+
+    <label>
+        Phone:
+        <input type="text" name="phone" value="{{ shelter.phone }}" required>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('shelters.list_shelters') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

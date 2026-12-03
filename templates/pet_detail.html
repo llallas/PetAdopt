@@ -1,37 +1,69 @@
+<!-- pet_detail.html: Displays a pet and its related shelter, breed, vaccinations, and applications -->
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ pet.name }}</h1>
+<p><a href="{{ url_for('pets.list_pets') }}">&larr; Back to Pets</a></p>
 
-<p><strong>Breed:</strong> {{ pet.breed.breed_name if pet.breed else "Unknown" }}</p>
-<p><strong>Shelter:</strong>
-    {% if pet.shelter %}
-    <a href="{{ url_for('shelters.shelter_detail', shelter_id=pet.shelter.shelter_id) }}">{{ pet.shelter.name }}</a>
-    {% else %}Unknown{% endif %}
-</p>
-<p><strong>Birth Date:</strong> {{ pet.birth_date or "Unknown" }}</p>
-<p><strong>Color:</strong> {{ pet.color or "Unknown" }}</p>
-<p><strong>Sex:</strong> {{ pet.sex }}</p>
-<p><strong>Spay/Neuter:</strong> {{ pet.spay_neuter_status }}</p>
-<p><strong>Intake Date:</strong> {{ pet.intake_date }}</p>
-<p><strong>Adoption Status:</strong> {{ pet.adoption_status }}</p>
+<div class="detail-card">
+    <p><strong>Species &amp; Breed:</strong> <a href="{{ url_for('breeds.breed_detail', breed_id=pet.breed.breed_id) }}">{{ pet.breed.breed_name }} ({{ pet.breed.species }})</a></p>
+    <p><strong>Shelter:</strong> <a href="{{ url_for('shelters.shelter_detail', shelter_id=pet.shelter.shelter_id) }}">{{ pet.shelter.name }}</a> ({{ pet.shelter.city }}, {{ pet.shelter.state }})</p>
+    <p><strong>Color:</strong> {{ pet.color or "N/A" }}</p>
+    <p><strong>Sex:</strong> {{ pet.sex }}</p>
+    <p><strong>Spay/Neuter Status:</strong> {{ pet.spay_neuter_status }}</p>
+    <p><strong>Birth Date:</strong> {{ pet.birth_date or "Unknown" }}</p>
+    <p><strong>Intake Date:</strong> {{ pet.intake_date }}</p>
+    <p><strong>Adoption Status:</strong> {{ pet.adoption_status }}</p>
+</div>
 
-<h2>Vaccinations</h2>
+<h2>Vaccination Records</h2>
 {% if pet.vaccinations %}
 <table>
-    <thead><tr><th>Vaccine</th><th>Vaccination Date</th><th>Expiration Date</th></tr></thead>
+    <thead>
+        <tr>
+            <th>Vaccine</th>
+            <th>Date Administered</th>
+            <th>Expiration Date</th>
+        </tr>
+    </thead>
     <tbody>
-    {% for vaccination in pet.vaccinations %}
-    <tr>
-        <td>{{ vaccination.vaccine_name }}</td>
-        <td>{{ vaccination.vaccination_date }}</td>
-        <td>{{ vaccination.expiration_date or "None" }}</td>
-    </tr>
-    {% endfor %}
+        {% for vax in pet.vaccinations %}
+        <tr>
+            <td>{{ vax.vaccine_name }}</td>
+            <td>{{ vax.vaccination_date }}</td>
+            <td>{{ vax.expiration_date or "N/A" }}</td>
+        </tr>
+        {% endfor %}
     </tbody>
 </table>
 {% else %}
-<p>No vaccinations recorded.</p>
+<p>No vaccination records on file for {{ pet.name }}.</p>
 {% endif %}
 
-<p><a href="{{ url_for('pets.list_pets') }}">Back to pets</a></p>
+<h2>Adoption Applications</h2>
+{% if pet.applications %}
+<table>
+    <thead>
+        <tr>
+            <th>Application ID</th>
+            <th>Applicant</th>
+            <th>Application Date</th>
+            <th>Status</th>
+            <th>Decision Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in pet.applications %}
+        <tr>
+            <td>{{ app.application_id }}</td>
+            <td><a href="{{ url_for('adopters.adopter_detail', adopter_id=app.adopter.adopter_id) }}">{{ app.adopter.first_name }} {{ app.adopter.last_name }}</a></td>
+            <td>{{ app.application_date }}</td>
+            <td>{{ app.application_status }}</td>
+            <td>{{ app.decision_date or "Pending" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No applications submitted for {{ pet.name }} yet.</p>
+{% endif %}
 {% endblock %}

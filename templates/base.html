@@ -7,15 +7,22 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <!-- Main navigation links -->
     <nav>
         <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('pets.list_pets') }}">Pets</a>
         <a href="{{ url_for('shelters.list_shelters') }}">Shelters</a>
         <a href="{{ url_for('breeds.list_breeds') }}">Breeds</a>
-        <a href="{{ url_for('pets.list_pets') }}">Pets</a>
         <a href="{{ url_for('adopters.list_adopters') }}">Adopters</a>
     </nav>
     <main>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="flash-msg">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
         {% block content %}{% endblock %}
     </main>
 </body>

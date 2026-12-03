@@ -1,48 +1,47 @@
 <!-- shelter_detail.html: Displays a shelter and its related pets. -->
 {% extends "base.html" %}
-
 {% block content %}
-<h1>{{ shelter.name }}</h1>
+<div class="page-header">
+    <h1>{{ shelter.name }}</h1>
+    <div>
+        <a href="{{ url_for('shelters.edit_shelter', shelter_id=shelter.shelter_id) }}" class="btn">Edit</a>
+        <a href="{{ url_for('shelters.delete_shelter', shelter_id=shelter.shelter_id) }}" class="btn btn-danger">Delete</a>
+    </div>
+</div>
+<p><a href="{{ url_for('shelters.list_shelters') }}">&larr; Back to Shelters</a></p>
 
-<p>
-    {{ shelter.street_address }}<br>
-    {{ shelter.city }}, {{ shelter.state }} {{ shelter.zip_code }}
-</p>
-<p>Phone: {{ shelter.phone }}</p>
+<div class="detail-card">
+    <p><strong>Address:</strong> {{ shelter.street_address }}, {{ shelter.city }}, {{ shelter.state }} {{ shelter.zip_code }}</p>
+    <p><strong>Phone:</strong> {{ shelter.phone }}</p>
+</div>
 
-<h2>Pets at This Shelter</h2>
-
-<!-- Access pet records through the Shelter relationship. -->
+<h2>Pets at This Shelter ({{ shelter.pets | length }})</h2>
 {% if shelter.pets %}
 <table>
     <thead>
         <tr>
             <th>Name</th>
+            <th>Breed</th>
             <th>Sex</th>
             <th>Color</th>
-            <th>Spay/Neuter Status</th>
-            <th>Adoption Status</th>
+            <th>Status</th>
+            <th>Details</th>
         </tr>
     </thead>
     <tbody>
         {% for pet in shelter.pets %}
         <tr>
             <td>{{ pet.name }}</td>
+            <td>{{ pet.breed.breed_name }}</td>
             <td>{{ pet.sex }}</td>
-            <td>{{ pet.color or "Unknown" }}</td>
-            <td>{{ pet.spay_neuter_status }}</td>
+            <td>{{ pet.color }}</td>
             <td>{{ pet.adoption_status }}</td>
+            <td><a href="{{ url_for('pets.pet_detail', pet_id=pet.pet_id) }}">View Pet</a></td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 {% else %}
-<p>No pets are currently listed for this shelter.</p>
+<p>No pets are currently listed at this shelter.</p>
 {% endif %}
-
-<p>
-    <a href="{{ url_for('shelters.list_shelters') }}">
-        Back to shelters
-    </a>
-</p>
 {% endblock %}

@@ -21,9 +21,8 @@ class PetController:
         order="asc",
         limit_raw="",
     ):
-        # Validate query parameters before passing them to the manager
+        # Validate filter, sort, and limit parameters
         try:
-            # Validate breed_id parameter if selected
             breed_id = None
             if breed_id_raw:
                 try:
@@ -33,14 +32,12 @@ class PetController:
                 if breed_id <= 0:
                     raise PetValidationError("Breed ID must be greater than 0.")
 
-            # Validate sort field and sort direction
             if sort_by not in PetManager.SORT_FIELDS:
                 raise PetValidationError(f"Invalid sort field: '{sort_by}'.")
 
             if order not in ("asc", "desc"):
                 raise PetValidationError("Sort order must be 'asc' or 'desc'.")
 
-            # Validate limit parameter if provided
             limit = None
             if limit_raw:
                 try:
@@ -65,13 +62,12 @@ class PetController:
 
     @staticmethod
     def fetch_pet_details(pet_id):
-        # Fetch a pet and ensure its related records can be loaded
+        # Retrieve a pet by ID and access its ORM relationships
         try:
             pet = PetManager.get_pet_by_id(pet_id)
             if pet is None:
                 raise PetNotFoundError(f"Pet with ID {pet_id} was not found.")
 
-            # Access ORM relationships so any loading errors are caught here
             _ = pet.shelter
             _ = pet.breed
             _ = pet.vaccinations

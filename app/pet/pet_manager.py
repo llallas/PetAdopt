@@ -3,13 +3,14 @@
 # File: pet_manager.py
 # Description:Data access layer for querying and filtering pet records from the database.
 
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from extensions import db
 from app.pet.pet_model import Pet
 from app.pet.pet_exceptions import PetDatabaseError
 
 
 class PetManager:
-    # Map allowed sort query values to Pet model columns
     SORT_FIELDS = {
         "name": Pet.name,
         "intake_date": Pet.intake_date,
@@ -25,39 +26,35 @@ class PetManager:
         order="asc",
         limit=None,
     ):
-        # Build SQLAlchemy query with optional breed, sex, spay/neuter filters, sorting, and limit
+        # Build a SQLAlchemy 2.0 select() statement with filters, sorting, and limit
         try:
-            query = Pet.query
+            stmt = select(Pet)
 
-            # Filter by breed foreign key when a valid breed_id is provided
             if breed_id is not None:
-                query = query.filter(Pet.breed_id == breed_id)
-
-            # Apply additional optional attribute filters
+                stmt = stmt.where(Pet.breed_id == breed_id)
             if sex:
-                query = query.filter(Pet.sex == sex)
+                stmt = stmt.where(Pet.sex == sex)
             if spay_neuter:
-                query = query.filter(Pet.spay_neuter_status == spay_neuter)
+                stmt = stmt.where(Pet.spay_neuter_status == spay_neuter)
 
-            # Apply ascending or descending sorting
             sort_column = PetManager.SORT_FIELDS.get(sort_by, Pet.name)
             if order == "desc":
-                query = query.order_by(sort_column.desc())
+                stmt = stmt.order_by(sort_column.desc())
             else:
-                query = query.order_by(sort_column.asc())
+                stmt = stmt.order_by(sort_column.asc())
 
-            # Apply result limit if provided
             if limit is not None:
-                query = query.limit(limit)
+                stmt = stmt.limit(limit)
 
-            return query.all()
+            return db.session.execute(stmt).scalars().all()
         except SQLAlchemyError as e:
-            raise PetDatabaseError("Failed to retrieve filtered pets from the database.") from e
+            raise PetDatabaseError("Failed to retrieve pets from the database.") from e
 
     @staticmethod
     def get_pet_by_id(pet_id):
-        # Retrieve a single pet record by primary key
+        # Retrieve a single pet using select() and scalar_one_or_none()
         try:
-            return Pet.query.get(pet_id)
+            stmt = select(Pet).where(Pet.pet_id == pet_id)
+            return db.session.execute(stmt).scalar_one_or_none()
         except SQLAlchemyError as e:
             raise PetDatabaseError("Failed to retrieve pet details from the database.") from e

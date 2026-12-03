@@ -1,9 +1,11 @@
-# Pet Adoption System — Phase 2
+# Pet Adoption System — Phase 4
 
 ## Team Member Contributions
-- Elias: Set up project structure, `database.py`, `extensions.py`, and centralized error handling, Implemented exceptions, HTML templates and CSS styling.
+- Elias: Implemented Create, Update, and Delete routes, controllers, managers, and templates for the `adopter` domain and updated shared templates/CSS.
 
-- Carolyn: Implemented `shelter` and `breed` models, managers, routes, and custom exceptions, `adopter` model, manager, routes, custom. 
+- Carolyn: Implemented Create, Update, and Delete routes, controllers, managers, and templates for the `shelter` and `breed` domains and updated shared templates/CSS. 
+
+- Both: Upgraded all models to SQLAlchemy 2.0 (`Mapped`, `mapped_column`, `relationship`), refactored queries to `select()` + `db.session`, and implemented the centralized exception hierarchy in `app/errors.py`. 
 
 
 

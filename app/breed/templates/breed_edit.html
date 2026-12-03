@@ -1,0 +1,23 @@
+<!-- breed_edit.html: Form to update an existing breed -->
+{% extends "base.html" %}
+{% block content %}
+<h1>Edit Breed</h1>
+<p><a href="{{ url_for('breeds.list_breeds') }}">&larr; Back to Breeds</a></p>
+
+<form method="post" action="{{ url_for('breeds.edit_breed', breed_id=breed.breed_id) }}" class="crud-form">
+    <label>
+        Breed Name:
+        <input type="text" name="breed_name" value="{{ breed.breed_name }}" required>
+    </label>
+
+    <label>
+        Species:
+        <input type="text" name="species" value="{{ breed.species }}" required>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('breeds.list_breeds') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

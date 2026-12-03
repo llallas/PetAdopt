@@ -3,43 +3,79 @@
 # File: shelter_routes.py
 # Description: Define the routes for managing shelters
 
-from flask import render_template, request, abort
-from app.shelter import shelters_bp
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.shelter.shelter_controller import ShelterController
-from app.shelter.shelter_exceptions import ShelterError
+
+shelters_bp = Blueprint(
+    "shelters",
+    __name__,
+    url_prefix="/shelters",
+    template_folder="templates",
+)
 
 
 @shelters_bp.route("/", strict_slashes=False)
 def list_shelters():
-    try:
-        # Read the search text and remove surrounding spaces.
-        search = request.args.get("search", "").strip()
+    # Display filtered, sorted, and limited shelter records
+    city = request.args.get("city", "")
+    sort_by = request.args.get("sort", "name")
+    order = request.args.get("order", "asc")
+    limit_raw = request.args.get("limit", "")
 
-        shelters = ShelterController.fetch_all_shelters(search)
+    shelters = ShelterController.fetch_shelters(
+        city=city,
+        sort_by=sort_by,
+        order=order,
+        limit_raw=limit_raw,
+    )
 
-        # Send the results and search text to the template.
-        return render_template(
-            "shelters.html",
-            shelters=shelters,
-            search=search
-        )
-    except ShelterError:
-        raise
-    except Exception as e:
-        raise ShelterError(
-            "Something went wrong while loading the shelters page."
-        ) from e
+    return render_template(
+        "shelters.html",
+        shelters=shelters,
+        city_filter=city,
+        selected_sort=sort_by,
+        selected_order=order,
+        limit_value=limit_raw,
+    )
+
 
 @shelters_bp.route("/<int:shelter_id>")
 def shelter_detail(shelter_id):
-    # Retrieve the selected shelter and its related pets.
-    shelter = ShelterController.fetch_shelter(shelter_id)
+    # Display a single shelter and its housed pets
+    shelter = ShelterController.fetch_shelter_details(shelter_id)
+    return render_template("shelter_detail.html", shelter=shelter)
 
-    # Show the centralized 404 page when the shelter does not exist.
-    if shelter is None:
-        abort(404)
 
-    return render_template(
-        "shelter_detail.html",
-        shelter=shelter
-    )
+@shelters_bp.route("/create", methods=["GET", "POST"])
+def create_shelter():
+    # Render create form on GET; validate and insert new shelter on POST
+    if request.method == "POST":
+        new_shelter = ShelterController.create_shelter(request.form)
+        flash(f"Shelter '{new_shelter.name}' was created successfully.")
+        return redirect(url_for("shelters.list_shelters"))
+
+    return render_template("shelter_create.html")
+
+
+@shelters_bp.route("/<int:shelter_id>/edit", methods=["GET", "POST"])
+def edit_shelter(shelter_id):
+    # Render pre-filled edit form on GET; validate and update shelter on POST
+    if request.method == "POST":
+        updated_shelter = ShelterController.update_shelter(shelter_id, request.form)
+        flash(f"Shelter '{updated_shelter.name}' was updated successfully.")
+        return redirect(url_for("shelters.list_shelters"))
+
+    shelter = ShelterController.fetch_shelter_details(shelter_id)
+    return render_template("shelter_edit.html", shelter=shelter)
+
+
+@shelters_bp.route("/<int:shelter_id>/delete", methods=["GET", "POST"])
+def delete_shelter(shelter_id):
+    # Render delete confirmation page on GET; delete record on POST
+    if request.method == "POST":
+        deleted_name = ShelterController.delete_shelter(shelter_id)
+        flash(f"Shelter '{deleted_name}' was deleted.")
+        return redirect(url_for("shelters.list_shelters"))
+
+    shelter = ShelterController.fetch_shelter_details(shelter_id)
+    return render_template("shelter_delete.html", shelter=shelter)
