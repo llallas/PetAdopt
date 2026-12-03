@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, request
 from app.pet.pet_controller import PetController
 from app.breed.breed_controller import BreedController
 
-pets_bp = Blueprint("pets", __name__, url_prefix="/pets")
+pets_bp = Blueprint("pets", __name__, url_prefix="/pets", template_folder="templates")
 
 
 @pets_bp.route("/", strict_slashes=False)
