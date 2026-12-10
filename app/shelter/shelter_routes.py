@@ -4,6 +4,8 @@
 # Description: Define the routes for managing shelters
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import login_required
+from app.auth.auth_tools import role_required
 from app.shelter.shelter_controller import ShelterController
 
 shelters_bp = Blueprint(
@@ -46,7 +48,10 @@ def shelter_detail(shelter_id):
     return render_template("shelter_detail.html", shelter=shelter)
 
 
+# Restrict shelter creation to Admins and Managers.
 @shelters_bp.route("/create", methods=["GET", "POST"])
+@login_required
+@role_required("admin", "manager")
 def create_shelter():
     # Render create form on GET; validate and insert new shelter on POST
     if request.method == "POST":
@@ -57,11 +62,16 @@ def create_shelter():
     return render_template("shelter_create.html")
 
 
+# Restrict shelter editing to Admins and Managers
 @shelters_bp.route("/<int:shelter_id>/edit", methods=["GET", "POST"])
+@login_required
+@role_required("admin", "manager")
 def edit_shelter(shelter_id):
     # Render pre-filled edit form on GET; validate and update shelter on POST
     if request.method == "POST":
-        updated_shelter = ShelterController.update_shelter(shelter_id, request.form)
+        updated_shelter = ShelterController.update_shelter(
+            shelter_id, request.form
+        )
         flash(f"Shelter '{updated_shelter.name}' was updated successfully.")
         return redirect(url_for("shelters.list_shelters"))
 
@@ -69,7 +79,10 @@ def edit_shelter(shelter_id):
     return render_template("shelter_edit.html", shelter=shelter)
 
 
+# Restrict shelter deletion to Admins and Managers
 @shelters_bp.route("/<int:shelter_id>/delete", methods=["GET", "POST"])
+@login_required
+@role_required("admin", "manager")
 def delete_shelter(shelter_id):
     # Render delete confirmation page on GET; delete record on POST
     if request.method == "POST":

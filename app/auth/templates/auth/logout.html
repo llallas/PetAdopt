@@ -1,0 +1,12 @@
+<!-- logout.html: Confirm user logout. -->
+{% extends "base.html" %}
+
+{% block content %}
+<h1>User Logout</h1>
+<p>Are you sure you want to log out?</p>
+
+<form method="post" action="{{ url_for('auth.logout') }}" class="form-actions">
+    <button type="submit" class="btn btn-primary">Log Out</button>
+    <a href="{{ url_for('home') }}" class="btn">Cancel</a>
+</form>
+{% endblock %}

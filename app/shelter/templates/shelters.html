@@ -1,8 +1,13 @@
+<!-- shelters.html: Display, filter, sort, and manage shelter records. -->
 {% extends "base.html" %}
 {% block content %}
 <div class="page-header">
     <h1>Shelters</h1>
-    <a href="{{ url_for('shelters.create_shelter') }}" class="btn btn-primary">+ Add Shelter</a>
+
+    <!-- Show management controls only to Admins and Managers. -->
+    {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+        <a href="{{ url_for('shelters.create_shelter') }}" class="btn btn-primary">+ Add Shelter</a>
+    {% endif %}
 </div>
 
 <form method="get" action="{{ url_for('shelters.list_shelters') }}" class="filter-form">
@@ -48,23 +53,33 @@
             <th>State</th>
             <th>Zip</th>
             <th>Phone</th>
-            <th>Actions</th>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <th>Actions</th>
+            {% endif %}
         </tr>
     </thead>
     <tbody>
         {% for shelter in shelters %}
         <tr>
             <td>{{ shelter.shelter_id }}</td>
-            <td><a href="{{ url_for('shelters.shelter_detail', shelter_id=shelter.shelter_id) }}">{{ shelter.name }}</a></td>
+            <td>
+                <a href="{{ url_for('shelters.shelter_detail', shelter_id=shelter.shelter_id) }}">
+                    {{ shelter.name }}
+                </a>
+            </td>
             <td>{{ shelter.street_address }}</td>
             <td>{{ shelter.city }}</td>
             <td>{{ shelter.state }}</td>
             <td>{{ shelter.zip_code }}</td>
             <td>{{ shelter.phone }}</td>
-            <td class="actions-cell">
-                <a href="{{ url_for('shelters.edit_shelter', shelter_id=shelter.shelter_id) }}">Edit</a> |
-                <a href="{{ url_for('shelters.delete_shelter', shelter_id=shelter.shelter_id) }}" class="danger-link">Delete</a>
-            </td>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <td class="actions-cell">
+                    <a href="{{ url_for('shelters.edit_shelter', shelter_id=shelter.shelter_id) }}">Edit</a> |
+                    <a href="{{ url_for('shelters.delete_shelter', shelter_id=shelter.shelter_id) }}" class="danger-link">Delete</a>
+                </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>

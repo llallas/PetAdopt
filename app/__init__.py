@@ -5,19 +5,22 @@
 
 from flask import Flask, render_template
 from database import init_db
+from extensions import login_manager, bcrypt
 from app.errors import register_error_handlers
 
-# Import all SQLAlchemy 2.0 models so relationships are mapped before queries run
+# Import database models
 from app.shelter.shelter_model import Shelter
 from app.breed.breed_model import Breed
 from app.adopter.adopter_model import Adopter
 from app.pet.pet_model import Pet, Vaccination, Application
+from app.user.user_model import User
 
 # Import domain Blueprints
 from app.shelter.shelter_routes import shelters_bp
 from app.breed.breed_routes import breeds_bp
 from app.adopter.adopter_routes import adopters_bp
 from app.pet.pet_routes import pets_bp
+from app.auth import bp as auth_bp
 
 
 def create_app():
@@ -26,22 +29,28 @@ def create_app():
         template_folder="../templates",
         static_folder="../static",
     )
-    # Secret key required for flash confirmation banners after create/update/delete
+
+    # Secret key used for sessions, forms, and flash messages.
     app.config["SECRET_KEY"] = "pet-adoption-phase4-secret-key"
 
-    # Initialize SQLite database connection
+    # Initialize the database connection
     init_db(app)
 
-    # Register domain Blueprints
+    # Initialize authentication extensions
+    login_manager.init_app(app)
+    bcrypt.init_app(app)
+
+    # Register domain Blueprints.
     app.register_blueprint(shelters_bp)
     app.register_blueprint(breeds_bp)
     app.register_blueprint(adopters_bp)
     app.register_blueprint(pets_bp)
+    app.register_blueprint(auth_bp)
 
     # Register centralized error handlers
     register_error_handlers(app)
 
-    # Home page route
+    # Display the home page
     @app.route("/")
     def home():
         return render_template("index.html")

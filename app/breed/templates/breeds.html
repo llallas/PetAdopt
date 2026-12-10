@@ -3,7 +3,11 @@
 {% block content %}
 <div class="page-header">
     <h1>Breeds</h1>
-    <a href="{{ url_for('breeds.create_breed') }}" class="btn btn-primary">+ Add Breed</a>
+
+    <!-- Show management controls only to Admins and Managers. -->
+    {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+        <a href="{{ url_for('breeds.create_breed') }}" class="btn btn-primary">+ Add Breed</a>
+    {% endif %}
 </div>
 
 <form method="get" action="{{ url_for('breeds.list_breeds') }}" class="filter-form">
@@ -31,19 +35,29 @@
             <th>ID</th>
             <th>Breed Name</th>
             <th>Species</th>
-            <th>Actions</th>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <th>Actions</th>
+            {% endif %}
         </tr>
     </thead>
     <tbody>
         {% for breed in breeds %}
         <tr>
             <td>{{ breed.breed_id }}</td>
-            <td><a href="{{ url_for('breeds.breed_detail', breed_id=breed.breed_id) }}">{{ breed.breed_name }}</a></td>
-            <td>{{ breed.species }}</td>
-            <td class="actions-cell">
-                <a href="{{ url_for('breeds.edit_breed', breed_id=breed.breed_id) }}">Edit</a> |
-                <a href="{{ url_for('breeds.delete_breed', breed_id=breed.breed_id) }}" class="danger-link">Delete</a>
+            <td>
+                <a href="{{ url_for('breeds.breed_detail', breed_id=breed.breed_id) }}">
+                    {{ breed.breed_name }}
+                </a>
             </td>
+            <td>{{ breed.species }}</td>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <td class="actions-cell">
+                    <a href="{{ url_for('breeds.edit_breed', breed_id=breed.breed_id) }}">Edit</a> |
+                    <a href="{{ url_for('breeds.delete_breed', breed_id=breed.breed_id) }}" class="danger-link">Delete</a>
+                </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>

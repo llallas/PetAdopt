@@ -1,13 +1,9 @@
-# Pet Adoption System — Phase 4
+# Pet Adoption System — Phase 5
 
 ## Team Member Contributions
-- Elias: Implemented Create, Update, and Delete routes, controllers, managers, and templates for the `adopter` domain and updated shared templates/CSS.
+- Elias: Fixed dedicated handle_exceptions() method to the Shelter, Breed, and Adopter. Updated navigation and management buttons, added manager-level exception handlers and tested User, Admin, and Manager permissions.
 
-- Carolyn: Implemented Create, Update, and Delete routes, controllers, managers, and templates for the `shelter` and `breed` domains and updated shared templates/CSS. 
-
-- Both: Upgraded all models to SQLAlchemy 2.0 (`Mapped`, `mapped_column`, `relationship`), refactored queries to `select()` + `db.session`, and implemented the centralized exception hierarchy in `app/errors.py`. 
-
-
+- Carolyn: Implemented registration, login, logout, password hashing, session management, route protection and role-based access control.
 
 
 ## Instructions for Installing Dependencies
@@ -45,66 +41,98 @@
 5. Open [http://127.0.0.1:5000/](http://127.0.0.1:5000/) in your browser. Use the navigation links to view Shelters, Breeds, and Adopters.
 
 
-## Features Implemented and How to Test Them (Include URLs)
+## Features Implemented and How to Test Them (URLs Included)
 
-### Shelters
+### Registration
 
-- List, filter by city, sort and limit results:
-  http://127.0.0.1:5000/shelters/
-- Create a shelter:
-  http://127.0.0.1:5000/shelters/create
-- View shelter details and related pets:
-  http://127.0.0.1:5000/shelters/1
-- Edit a shelter:
-  http://127.0.0.1:5000/shelters/1/edit
-- Open the deletion confirmation page:
-  http://127.0.0.1:5000/shelters/1/delete
+URL: http://127.0.0.1:5000/auth/register
 
-To test changes, create a temporary shelter, edit its name and delete it. Confirm the changes appear in the list. Submitting a three-digit ZIP code should display a validation error. Deleting a shelter with pets should be blocked.
+- Register using a full name, unique username, unique email, and password.
+- Successful registration logs the user in and redirects to Home.
+- New accounts receive the User role.
+- Try an existing username or email to confirm duplicate registration is rejected.
+- Passwords are hashed with bcrypt before storage.
 
-### Breeds
+### Login and Logout
 
-- List and search breeds using all or any keywords:
-  http://127.0.0.1:5000/breeds/
-- Create a breed:
-  http://127.0.0.1:5000/breeds/create
-- View breed details and related pets:
-  http://127.0.0.1:5000/breeds/1
-- Edit a breed:
-  http://127.0.0.1:5000/breeds/1/edit
-- Open the deletion confirmation page:
-  http://127.0.0.1:5000/breeds/1/delete
+Login: http://127.0.0.1:5000/auth/login
 
-Create a temporary breed, edit it and delete it. Use the temporary record's ID for editing and deletion. Deleting a breed assigned to pets should be blocked.
+Logout: http://127.0.0.1:5000/auth/logout
 
-### Adopters
+- Log in using a registered account.
+- Enter an incorrect password to confirm an error message appears.
+- Navigate between pages and refresh to confirm the login session persists.
+- Open Logout and confirm to end the session.
+- Navigation shows Logout when authenticated and Login/Register when logged out.
 
-- List, search, and sort adopters:
-  http://127.0.0.1:5000/adopters/
-- Create an adopter:
-  http://127.0.0.1:5000/adopters/create
-- View adopter details and related applications:
-  http://127.0.0.1:5000/adopters/1
-- Edit an adopter:
-  http://127.0.0.1:5000/adopters/1/edit
-- Open the deletion confirmation page:
-  http://127.0.0.1:5000/adopters/1/delete
+### Role-Based Access Control
 
-Create a temporary adopter, edit it and delete it. Use the temporary record's ID for editing and deletion. Deleting an adopter with applications should be blocked.
+| Role | Permissions |
+|---|---|
+| Visitor | Browse list and detail pages; register and log in |
+| User | Browse list and detail pages; log out |
+| Manager | Browse and create, edit, or delete Shelters, Breeds, and Adopters |
+| Admin | Browse and create, edit, or delete Shelters, Breeds, and Adopters |
 
-### Pets
+Management routes use `@login_required` and `@role_required`.
+Management buttons are hidden from visitors and regular users.
 
-- Filter, sort, limit, and view pets:
-  http://127.0.0.1:5000/pets/
-- View pet details and related records:
-  http://127.0.0.1:5000/pets/1
+Test these URLs while logged out:
 
-Test the breed, sex, and spay/neuter filters separately. Test name sorting in both directions and enter 2 as the result limit. Open a pet's details and follow its shelter and breed links.
+- http://127.0.0.1:5000/shelters/create
+- http://127.0.0.1:5000/breeds/1/edit
+- http://127.0.0.1:5000/adopters/1/delete
+
+Each should redirect to Login with a message.
+
+Repeat while logged in as `testuser`. Access should be denied with a permission message.
+
+Log in as `testadmin` or `testmanager`. Management controls and routes should be available.
+
+### Shelter, Breed, and Adopter Management
+
+- Shelters: http://127.0.0.1:5000/shelters/
+- Breeds: http://127.0.0.1:5000/breeds/
+- Adopters: http://127.0.0.1:5000/adopters/
+
+As an Admin or Manager, create a temporary record, edit it, and delete it through the confirmation page in each domain.
+
+Use temporary records for successful deletion tests. Shelters and Breeds with related pets, and Adopters with applications, cannot be deleted.
+
+### Searching, Filtering, and Related Records
+
+- Pets: http://127.0.0.1:5000/pets/
+  Test breed, sex, and spay/neuter filters, sorting, and result limits.
+- Shelters: http://127.0.0.1:5000/shelters/
+  Test city filtering, sorting, and result limits.
+- Breeds: http://127.0.0.1:5000/breeds/
+  Test keyword searches using all or any terms.
+- Adopters: http://127.0.0.1:5000/adopters/
+  Test name/email searches and name sorting.
+
+Open detail links to view related pets, shelters, breeds, vaccinations, and applications.
+
+### Exception Handling
+
+- Duplicate registration and incorrect credentials display friendly messages.
+- Unauthenticated and unauthorized access receive appropriate redirects and messages.
+- Shelter, Breed, and Adopter managers send operation errors through dedicated `handle_exceptions()` methods.
+- Centralized handlers in `app/errors.py` display application and database errors.
+- Failed database operations are rolled back.
 
 ## Notes for Instructor and TA
 
-- The included database is pet_adoption.sqlite.
-- Phase 4 create, update, and delete operations apply to Shelter, Breed, and Adopter.
-- Deletion requires confirmation and is blocked when a record has related pets or applications.
-- The create, update, delete, validation, deletion protection, and missing-record checks described above were tested successfully.
-- Explanations of corrections from Phase 3 are also provided separately in Canvas submission comments.
+- The included database is `pet_adoption.sqlite`, including the `users` table.
+- User accounts are separate from Adopter records.
+- Public registration assigns the User role; privileged roles are assigned separately.
+- The following accounts are provided for testing:
+
+  | Username | Role | Test Password |
+  |---|---|---------------|
+  | testuser | User | Password      |
+  | testadmin | Admin | pASSWORD      |
+  | testmanager | Manager | Password      |
+
+- Registration, login, logout, duplicate-account checks, session persistence, role restrictions, and Admin/Manager create/edit/delete operations were tested.
+- Stored passwords were checked for a bcrypt hash prefix.
+- Explanation of corrections from Phase 4 are provided separately in Canvas submission comments.
