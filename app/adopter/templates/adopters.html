@@ -3,7 +3,11 @@
 {% block content %}
 <div class="page-header">
     <h1>Adopters</h1>
-    <a href="{{ url_for('adopters.create_adopter') }}" class="btn btn-primary">+ Add Adopter</a>
+
+    <!-- Show management controls only to Admins and Managers. -->
+    {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+        <a href="{{ url_for('adopters.create_adopter') }}" class="btn btn-primary">+ Add Adopter</a>
+    {% endif %}
 </div>
 
 <form method="get" action="{{ url_for('adopters.list_adopters') }}" class="filter-form">
@@ -49,21 +53,31 @@
             <th>Last Name</th>
             <th>Email</th>
             <th>Phone</th>
-            <th>Actions</th>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <th>Actions</th>
+            {% endif %}
         </tr>
     </thead>
     <tbody>
         {% for adopter in adopters %}
         <tr>
             <td>{{ adopter.adopter_id }}</td>
-            <td><a href="{{ url_for('adopters.adopter_detail', adopter_id=adopter.adopter_id) }}">{{ adopter.first_name }}</a></td>
+            <td>
+                <a href="{{ url_for('adopters.adopter_detail', adopter_id=adopter.adopter_id) }}">
+                    {{ adopter.first_name }}
+                </a>
+            </td>
             <td>{{ adopter.last_name }}</td>
             <td>{{ adopter.email }}</td>
             <td>{{ adopter.phone }}</td>
-            <td class="actions-cell">
-                <a href="{{ url_for('adopters.edit_adopter', adopter_id=adopter.adopter_id) }}">Edit</a> |
-                <a href="{{ url_for('adopters.delete_adopter', adopter_id=adopter.adopter_id) }}" class="danger-link">Delete</a>
-            </td>
+
+            {% if current_user.is_authenticated and current_user.role.lower() in ['admin', 'manager'] %}
+                <td class="actions-cell">
+                    <a href="{{ url_for('adopters.edit_adopter', adopter_id=adopter.adopter_id) }}">Edit</a> |
+                    <a href="{{ url_for('adopters.delete_adopter', adopter_id=adopter.adopter_id) }}" class="danger-link">Delete</a>
+                </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>

@@ -7,7 +7,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from extensions import db
 from app.adopter.adopter_model import Adopter
-from app.adopter.adopter_exceptions import AdopterDatabaseError
+from app.adopter.adopter_exceptions import AdopterError, AdopterDatabaseError
 
 
 class AdopterManager:
@@ -46,8 +46,10 @@ class AdopterManager:
                 stmt = stmt.order_by(sort_column.asc())
 
             return db.session.execute(stmt).scalars().all()
-        except SQLAlchemyError as e:
-            raise AdopterDatabaseError("Failed to retrieve adopters from the database.") from e
+        except Exception as e:
+            AdopterManager.handle_exceptions(
+                e, "Failed to retrieve adopters from the database."
+            )
 
     @staticmethod
     def get_adopter_by_id(adopter_id):
@@ -55,8 +57,10 @@ class AdopterManager:
         try:
             stmt = select(Adopter).where(Adopter.adopter_id == adopter_id)
             return db.session.execute(stmt).scalar_one_or_none()
-        except SQLAlchemyError as e:
-            raise AdopterDatabaseError("Failed to retrieve adopter details from the database.") from e
+        except Exception as e:
+            AdopterManager.handle_exceptions(
+                e, "Failed to retrieve adopter details from the database."
+            )
 
     @staticmethod
     def create_adopter(first_name, last_name, email, phone):
@@ -71,9 +75,10 @@ class AdopterManager:
             db.session.add(new_adopter)
             db.session.commit()
             return new_adopter
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise AdopterDatabaseError("Failed to create the new adopter record.") from e
+        except Exception as e:
+            AdopterManager.handle_exceptions(
+                e, "Failed to create the new adopter record."
+            )
 
     @staticmethod
     def update_adopter(adopter, first_name, last_name, email, phone):
@@ -85,9 +90,10 @@ class AdopterManager:
             adopter.phone = phone
             db.session.commit()
             return adopter
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise AdopterDatabaseError("Failed to update the adopter record.") from e
+        except Exception as e:
+            AdopterManager.handle_exceptions(
+                e, "Failed to update the adopter record."
+            )
 
     @staticmethod
     def delete_adopter(adopter):
@@ -95,6 +101,19 @@ class AdopterManager:
         try:
             db.session.delete(adopter)
             db.session.commit()
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise AdopterDatabaseError("Failed to delete the adopter record.") from e
+        except Exception as e:
+            AdopterManager.handle_exceptions(
+                e, "Failed to delete the adopter record."
+            )
+
+    # Handle errors from all Adopter manager operations.
+    @staticmethod
+    def handle_exceptions(e, message):
+        db.session.rollback()
+
+        if isinstance(e, SQLAlchemyError):
+            raise AdopterDatabaseError(message) from e
+
+        raise AdopterError(
+            "An unexpected error occurred while processing adopter data."
+        ) from e

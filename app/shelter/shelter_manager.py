@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from extensions import db
 from app.shelter.shelter_model import Shelter
-from app.shelter.shelter_exceptions import ShelterDatabaseError
+from app.shelter.shelter_exceptions import ShelterError, ShelterDatabaseError
 
 
 class ShelterManager:
@@ -36,8 +36,10 @@ class ShelterManager:
                 stmt = stmt.limit(limit)
 
             return db.session.execute(stmt).scalars().all()
-        except SQLAlchemyError as e:
-            raise ShelterDatabaseError("Failed to retrieve shelters from the database.") from e
+        except Exception as e:
+            ShelterManager.handle_exceptions(
+                e, "Failed to retrieve shelters from the database."
+            )
 
     @staticmethod
     def get_shelter_by_id(shelter_id):
@@ -45,8 +47,10 @@ class ShelterManager:
         try:
             stmt = select(Shelter).where(Shelter.shelter_id == shelter_id)
             return db.session.execute(stmt).scalar_one_or_none()
-        except SQLAlchemyError as e:
-            raise ShelterDatabaseError("Failed to retrieve shelter details from the database.") from e
+        except Exception as e:
+            ShelterManager.handle_exceptions(
+                e, "Failed to retrieve shelter details from the database."
+            )
 
     @staticmethod
     def create_shelter(name, street_address, city, state, zip_code, phone):
@@ -63,9 +67,10 @@ class ShelterManager:
             db.session.add(new_shelter)
             db.session.commit()
             return new_shelter
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise ShelterDatabaseError("Failed to create the new shelter record.") from e
+        except Exception as e:
+            ShelterManager.handle_exceptions(
+                e, "Failed to create the new shelter record."
+            )
 
     @staticmethod
     def update_shelter(shelter, name, street_address, city, state, zip_code, phone):
@@ -79,9 +84,10 @@ class ShelterManager:
             shelter.phone = phone
             db.session.commit()
             return shelter
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise ShelterDatabaseError("Failed to update the shelter record.") from e
+        except Exception as e:
+            ShelterManager.handle_exceptions(
+                e, "Failed to update the shelter record."
+            )
 
     @staticmethod
     def delete_shelter(shelter):
@@ -89,6 +95,19 @@ class ShelterManager:
         try:
             db.session.delete(shelter)
             db.session.commit()
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise ShelterDatabaseError("Failed to delete the shelter record.") from e
+        except Exception as e:
+            ShelterManager.handle_exceptions(
+                e, "Failed to delete the shelter record."
+            )
+
+    # Handle errors from all Shelter manager operations.
+    @staticmethod
+    def handle_exceptions(e, message):
+        db.session.rollback()
+
+        if isinstance(e, SQLAlchemyError):
+            raise ShelterDatabaseError(message) from e
+
+        raise ShelterError(
+            "An unexpected error occurred while processing shelter data."
+        ) from e
